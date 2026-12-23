@@ -4,6 +4,11 @@
 
 ## Fixed
 
+- [watcher] Keep libraries that were added by an earlier reload, instead of
+  dropping them on the next change event (regression in 0.10.77)
+- [watcher] Also reload when `deps.edn` is saved by renaming a temporary file
+  over it
+
 ## Changed
 
 # 0.10.77 (2026-12-23 / b2a5f2a)
