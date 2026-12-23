@@ -1,7 +1,6 @@
 (ns lambdaisland.classpath.watch-deps
   "Watch deps.edn for changes"
-  (:require [clojure.java.classpath :as cp]
-            [clojure.string :as str]
+  (:require [clojure.string :as str]
             [clojure.java.io :as io]
             [clojure.tools.deps :as deps]
             [lambdaisland.classpath :as licp]
@@ -44,7 +43,10 @@
 
 (defn- on-event [deps-paths opts {:keys [type path]}]
   (locking watcher
-    (when (and (= :modify type)
+    ;; Editors that save by renaming a temporary file over the original (an
+    ;; "atomic save") are reported as `:create` by a watcher that doesn't hash
+    ;; files, like the one in Launchpad.
+    (when (and (#{:create :modify} type)
                ;; Before we used "." as the watch path, resulting in a
                ;; difference between mac, where the path would look like this
                ;; `/Users/x/project/./deps.edn`, vs Linux where the path would
@@ -58,7 +60,7 @@
         (println "[watch-deps] ✨ Reloading"
                  (str (.relativize process-root-path path))
                  "✨")
-        (let [added-paths (remove (set (map str (cp/system-classpath)))
+        (let [added-paths (remove licp/boot-classpath
                                   (:classpath-roots (basis opts)))]
           (when (not (seq added-paths))
             (println "[watch-deps] No new libraries to add."))
@@ -119,5 +121,5 @@
   (deps/create-basis {:aliases [:backend]
                       :extra '{cider/cider-nrepl #:mvn{:version "0.28.5"}
                                refactor-nrepl/refactor-nrepl #:mvn{:version "3.5.2"}}})
-  (remove (set (map str (cp/system-classpath)))
+  (remove licp/boot-classpath
           (:classpath-roots (deps/create-basis opts))))

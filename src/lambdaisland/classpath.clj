@@ -352,6 +352,12 @@
     :else
     path))
 
+;; `install-priority-loader!` updates the `java.class.path` property, so the
+;; property can't tell us later on which entries the JVM booted with.
+(defonce ^{:doc "The entries, as strings, of the classpath the JVM booted with."}
+  boot-classpath
+  (set (map str (cp/system-classpath))))
+
 (defn install-priority-loader!
   "Install the new priority loader as immediate parent of the bottom-most
   DynamicClassloader, discarding any further descendants. After this the chain is
@@ -443,7 +449,7 @@
   we can make sure any extra entries get precedence."
   [basis-opts]
   (install-priority-loader!
-   (remove (set (map str (cp/system-classpath)))
+   (remove boot-classpath
            (:classpath-roots (deps/create-basis basis-opts)))))
 
 
