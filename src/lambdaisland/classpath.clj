@@ -381,7 +381,17 @@
          current-thread (Thread/currentThread)
          dyn-cl (or (root-loader (context-classloader current-thread))
                     (clojure.lang.DynamicClassLoader. (app-loader)))
-         new-loader (priority-classloader dyn-cl urls)]
+         new-loader (priority-classloader dyn-cl urls)
+         path-sep (System/getProperty "path.separator")]
+
+     ;; Keep `java.class.path` in sync as well, fixes issues with
+     ;; CIDER/Compliment being unaware of hot-reloaded deps
+     (System/setProperty "java.class.path"
+                         (->> (str/split (System/getProperty "java.class.path") (java.util.regex.Pattern/compile path-sep))
+                              (remove (set paths))
+                              (concat paths)
+                              (str/join path-sep)))
+
      ;; Install a priority-classloader in every thread that currently has a
      ;; DynamicClassLoader
      (future

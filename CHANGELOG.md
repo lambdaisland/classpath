@@ -2,9 +2,8 @@
 
 ## Added
 
-## Fixed
-
-## Changed
+- Let `priority-class-loader` also update the `java.class.path` system property,
+  some tooling (e.g. Compliment) relies on this being up to date
 
 # 0.9.74 (2026-08-24 / 990ac03)
 
